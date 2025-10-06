@@ -3,7 +3,7 @@ const jwt = require('jsonwebtoken');
 require('dotenv').config();
 
 module.exports = (req, res, next) => {
-  const header = req.headers['Authorization'];
+  const header = req.headers['authorization'];
   if (!header) return res.status(401).json({ error: 'No token provided' });
 
   const parts = header.split(' ');

@@ -6,20 +6,21 @@ const AuthCOntext = createContext();
 export const AuthProvider = ({children}) =>{
     const [user, setUser] = useState(null);
     const[ loading, setLoading ] = useState(true);
-
-    const fetchUser = async () => {
+    const fetchUser = async (token) => {
         try {
             const response = await axios.get("http://localhost:5000/api/auth/user",{
                 headers: {
                     Authorization: `Bearer ${token}`,
                 },
             })
-            if(!response.ok){
+            if(response.status !== 200){
                 console.log(response);
                 return;
             }
-            console.log(user);
-            // setUser()
+            if(!localStorage.getItem("user")){
+                localStorage.setItem("user", JSON.stringify(response.data.user));
+            }
+            setUser(response.data.user);
         } catch (error) {
             console.log(error);
         } finally{
@@ -34,13 +35,18 @@ export const AuthProvider = ({children}) =>{
                     'content-Type' : 'application/json'
                 },
             })
-            if(!response.ok){
+            console.log(response);
+            if(response.status !== 200){
                 console.log("error throw error");
                 return;
             }
-            console.log("login  ",response);
+            localStorage.setItem("user",JSON.stringify(response.data.user));
+            localStorage.setItem("token", response.data.token);
+            setUser(response.data.user);
+            return response;
         } catch (error) {
             console.log(error);
+            return;
         } finally{
 
         }
@@ -73,7 +79,7 @@ export const AuthProvider = ({children}) =>{
             setLoading(false);
             return;
         }
-        fetchUser();
+        fetchUser(token);
     },[]);
     return(
         <AuthCOntext.Provider value={{ user, loading, login, signUp, logout }}>

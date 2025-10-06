@@ -1,5 +1,6 @@
 import { useContext, useState } from "react"
 import AuthCOntext from "../AuthContext"
+import { useNavigate } from "react-router-dom";
 
 const Login = () => {
     const[loginData, setLoginData] = useState({
@@ -7,13 +8,18 @@ const Login = () => {
         password : ""
     });
     const{login} = useContext(AuthCOntext);
+    const navigate = useNavigate();
 
     const handleSubmit = async (e) =>{
         e.preventDefault();
         try {
-            await login(loginData);
+           const response =  await login(loginData);
+           console.log(response);
+           if(response.data.user){
+             navigate("/dashboard");
+           }
         } catch (error) {
-            
+            console.log(error);
         }
     }
   return (
